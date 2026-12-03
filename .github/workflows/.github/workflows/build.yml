@@ -1,0 +1,1145 @@
+# Голос Родителей (Android). Весь проект в этом одном файле.
+# Измени его на GitHub -> Commit -> через 3-5 минут APK появится в Releases, телефон предложит обновиться.
+name: Build Golos Roditeley APK
+
+on:
+  push:
+    paths: ['.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Write project files
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          mkdir -p app/src/main/java/com/golos/roditeley app/src/main/assets app/src/main/res/drawable
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/fixed.keystore; else
+          echo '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' | base64 -d > app/fixed.keystore; fi
+          cat > settings.gradle <<'EOF_SETTINGS_GRADLE'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "GolosRoditeley"
+          include ':app'
+          EOF_SETTINGS_GRADLE
+          cat > build.gradle <<'EOF_BUILD_GRADLE'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF_BUILD_GRADLE
+          cat > gradle.properties <<'EOF_GRADLE_PROPERTIES'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=false
+          EOF_GRADLE_PROPERTIES
+          cat > app/build.gradle <<'EOF_APP_BUILD_GRADLE'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.golos.roditeley'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.golos.roditeley'
+                  minSdk 29
+                  targetSdk 34
+                  versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer)
+                  versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+                  resValue 'string', 'gh_repo', (System.getenv('GITHUB_REPOSITORY') ?: '')
+              }
+              signingConfigs {
+                  fixed {
+                      storeFile file('fixed.keystore')
+                      storePassword 'golosrod'
+                      keyAlias 'golos'
+                      keyPassword 'golosrod'
+                  }
+              }
+              buildTypes {
+                  debug { signingConfig signingConfigs.fixed }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF_APP_BUILD_GRADLE
+          cat > app/src/main/AndroidManifest.xml <<'EOF_APP_SRC_MAIN_ANDROIDMANIFEST_XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+              <queries>
+                  <intent><action android:name="android.intent.action.SEND" /><data android:mimeType="text/plain" /></intent>
+                  <package android:name="com.whatsapp" />
+                  <package android:name="com.whatsapp.w4b" />
+                  <package android:name="org.telegram.messenger" />
+                  <package android:name="org.telegram.messenger.web" />
+                  <package android:name="org.thunderdog.challegram" />
+              </queries>
+              <application
+                  android:label="Голос Родителей"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTop"
+                      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                      <intent-filter android:label="Голос Родителей">
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="audio/*" />
+                      </intent-filter>
+                      <intent-filter android:label="Голос Родителей">
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="application/ogg" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF_APP_SRC_MAIN_ANDROIDMANIFEST_XML
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF_APP_SRC_MAIN_RES_DRAWABLE_IC_LAUNCHER_XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+              <path android:fillColor="#5B1E2D" android:pathData="M10,2h28a8,8 0 0 1 8,8v28a8,8 0 0 1 -8,8h-28a8,8 0 0 1 -8,-8v-28a8,8 0 0 1 8,-8z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M24,9a5,5 0 0 1 5,5v10a5,5 0 0 1 -10,0v-10a5,5 0 0 1 5,-5z" />
+              <path android:fillColor="#FFFFFF" android:pathData="M15,22h2.5a6.5,6.5 0 0 0 13,0h2.5a9,9 0 0 1 -7.75,8.9v4.1h4.25v2.5h-11v-2.5h4.25v-4.1a9,9 0 0 1 -7.75,-8.9z" />
+              <path android:strokeColor="#E8735A" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M37,16a10,10 0 0 1 0,12" />
+              <path android:strokeColor="#E8735A" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M11,16a10,10 0 0 0 0,12" />
+          </vector>
+          EOF_APP_SRC_MAIN_RES_DRAWABLE_IC_LAUNCHER_XML
+          cat > app/src/main/java/com/golos/roditeley/MainActivity.java <<'EOF_APP_SRC_MAIN_JAVA_COM_GOLOS_RODITELEY_MAINACTIVITY_JAVA'
+          package com.golos.roditeley;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.app.PendingIntent;
+          import android.app.RecoverableSecurityException;
+          import android.content.ActivityNotFoundException;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.ContentUris;
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.content.IntentSender;
+          import android.content.SharedPreferences;
+          import android.content.pm.PackageInstaller;
+          import android.content.pm.PackageManager;
+          import android.database.Cursor;
+          import android.media.MediaPlayer;
+          import android.media.MediaRecorder;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.ParcelFileDescriptor;
+          import android.provider.MediaStore;
+          import android.provider.Settings;
+          import android.view.WindowManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.text.SimpleDateFormat;
+          import java.util.Collections;
+          import java.util.Date;
+          import java.util.Locale;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          public class MainActivity extends Activity {
+              static final int REQ_MIC = 1, REQ_DELETE = 2, REQ_PERM = 3;
+              static final String ROOT = "Music/Голос Родителей/";
+              static final String APK = "GolosRoditeley.apk";
+              static final String ACTION_INSTALL = "com.golos.roditeley.INSTALL_STATUS";
+              static final Uri AUD = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+
+              WebView web;
+              SharedPreferences prefs;
+              final Handler ui = new Handler(Looper.getMainLooper());
+              final ExecutorService pool = Executors.newFixedThreadPool(3);
+              String pendingInstall;
+              String[] pendingRec;
+              Uri pendingDelete;
+
+              MediaRecorder rec;
+              ParcelFileDescriptor recPfd;
+              Uri recUri;
+              long recStart;
+
+              MediaPlayer player;
+              String playingId;
+
+              volatile File incomingFile;
+              volatile String incomingMime;
+              volatile boolean pageReady;
+
+              @Override
+              protected void onCreate(Bundle saved) {
+                  super.onCreate(saved);
+                  getWindow().setStatusBarColor(0xFF5B1E2D);
+                  prefs = getSharedPreferences("golos", MODE_PRIVATE);
+                  cleanupPendingRec();
+
+                  web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowFileAccess(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                          Uri u = r.getUrl();
+                          if ("file".equals(u.getScheme())) return false;
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                          return true;
+                      }
+                  });
+                  web.setWebChromeClient(new WebChromeClient());
+                  web.addJavascriptInterface(new Bridge(), "Android");
+                  web.loadUrl("file:///android_asset/index.html");
+                  setContentView(web);
+
+                  String perm = Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_AUDIO" : Manifest.permission.READ_EXTERNAL_STORAGE;
+                  if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{perm}, REQ_PERM);
+                  }
+                  handleIntent(getIntent());
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  js("window.onResumeApp&&onResumeApp()");
+                  if (pendingInstall != null && getPackageManager().canRequestPackageInstalls()) {
+                      final String n = pendingInstall;
+                      pendingInstall = null;
+                      pool.execute(() -> downloadAndInstall(n));
+                  }
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  handleIntent(intent);
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (rec != null) finishRec(true);
+                  stopPlay();
+                  super.onDestroy();
+              }
+
+              void handleIntent(Intent intent) {
+                  if (intent == null) return;
+                  if (ACTION_INSTALL.equals(intent.getAction())) { handleInstallIntent(intent); return; }
+                  if (Intent.ACTION_SEND.equals(intent.getAction())) {
+                      Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                      if (u == null) return;
+                      String mime = intent.getType();
+                      try { String t = getContentResolver().getType(u); if (t != null) mime = t; } catch (Exception ignored) { }
+                      final String fm = mime;
+                      pool.execute(() -> cacheIncoming(u, fm));
+                  }
+              }
+
+              /* ---------- incoming voice from messengers ---------- */
+              void cacheIncoming(Uri u, String mime) {
+                  try {
+                      File f = new File(getCacheDir(), "incoming.bin");
+                      try (InputStream in = getContentResolver().openInputStream(u); OutputStream out = new FileOutputStream(f)) {
+                          if (in == null) throw new Exception("empty");
+                          copy(in, out);
+                      }
+                      incomingFile = f;
+                      incomingMime = mime == null ? "audio/ogg" : mime;
+                      if (pageReady) js("window.onIncoming&&onIncoming()");
+                  } catch (Exception e) {
+                      js("window.toast&&toast('Не удалось принять файл')");
+                  }
+              }
+
+              static String extFor(String mime) {
+                  String m = mime == null ? "" : mime.toLowerCase(Locale.ROOT);
+                  if (m.contains("ogg") || m.contains("opus")) return "ogg";
+                  if (m.contains("mpeg") || m.contains("mp3")) return "mp3";
+                  if (m.contains("wav")) return "wav";
+                  if (m.contains("amr")) return "amr";
+                  if (m.contains("aac")) return "aac";
+                  return "m4a";
+              }
+
+              static String mimeFor(String ext) {
+                  switch (ext) {
+                      case "ogg": return "audio/ogg";
+                      case "mp3": return "audio/mpeg";
+                      case "wav": return "audio/x-wav";
+                      case "amr": return "audio/amr";
+                      case "aac": return "audio/aac";
+                      default: return "audio/mp4";
+                  }
+              }
+
+              void importIncoming(String person, String title) {
+                  File f = incomingFile;
+                  incomingFile = null;
+                  if (f == null || !f.exists()) { js("window.onRecDone&&onRecDone(false,'','Файл не найден')"); return; }
+                  Uri u = null;
+                  try {
+                      String ext = extFor(incomingMime);
+                      ContentValues v = new ContentValues();
+                      v.put(MediaStore.Audio.Media.DISPLAY_NAME, fileName(title, ext));
+                      v.put(MediaStore.Audio.Media.MIME_TYPE, mimeFor(ext));
+                      v.put(MediaStore.Audio.Media.RELATIVE_PATH, ROOT + safe(person) + "/");
+                      v.put(MediaStore.Audio.Media.TITLE, title);
+                      v.put(MediaStore.Audio.Media.IS_PENDING, 1);
+                      u = getContentResolver().insert(AUD, v);
+                      if (u == null) throw new Exception("Не удалось создать файл");
+                      try (InputStream in = new FileInputStream(f); OutputStream out = getContentResolver().openOutputStream(u)) {
+                          copy(in, out);
+                      }
+                      ContentValues done = new ContentValues();
+                      done.put(MediaStore.Audio.Media.IS_PENDING, 0);
+                      getContentResolver().update(u, done, null, null);
+                      f.delete();
+                      js("window.onRecDone&&onRecDone(true,'" + ContentUris.parseId(u) + "','')");
+                  } catch (Exception e) {
+                      if (u != null) deleteQuiet(u);
+                      js("window.onRecDone&&onRecDone(false,'','" + jsq(e.getMessage()) + "')");
+                  }
+              }
+
+              /* ---------- recording ---------- */
+              static String safe(String s) {
+                  String r = s == null ? "" : s.replaceAll("[\\\\/:*?\"<>|\\n\\r]", " ").trim();
+                  return r.isEmpty() ? "Запись" : r;
+              }
+
+              static String fileName(String title, String ext) {
+                  String t = safe(title);
+                  if (t.length() > 60) t = t.substring(0, 60).trim();
+                  String d = new SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.ROOT).format(new Date());
+                  return d + " " + t + "." + ext;
+              }
+
+              void startRec(String person, String title) {
+                  if (rec != null) return;
+                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                      pendingRec = new String[]{person, title};
+                      requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                      return;
+                  }
+                  try {
+                      ContentValues v = new ContentValues();
+                      v.put(MediaStore.Audio.Media.DISPLAY_NAME, fileName(title, "m4a"));
+                      v.put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4");
+                      v.put(MediaStore.Audio.Media.RELATIVE_PATH, ROOT + safe(person) + "/");
+                      v.put(MediaStore.Audio.Media.TITLE, title);
+                      v.put(MediaStore.Audio.Media.IS_PENDING, 1);
+                      recUri = getContentResolver().insert(AUD, v);
+                      if (recUri == null) throw new Exception("Не удалось создать файл");
+                      prefs.edit().putString("recPending", recUri.toString()).commit();
+                      recPfd = getContentResolver().openFileDescriptor(recUri, "rw");
+                      rec = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(this) : new MediaRecorder();
+                      rec.setAudioSource(MediaRecorder.AudioSource.MIC);
+                      rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+                      rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                      rec.setAudioChannels(1);
+                      rec.setAudioSamplingRate(44100);
+                      rec.setAudioEncodingBitRate(96000);
+                      rec.setOutputFile(recPfd.getFileDescriptor());
+                      rec.prepare();
+                      rec.start();
+                      recStart = System.currentTimeMillis();
+                      getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                      stopPlay();
+                      js("window.onRecState&&onRecState(true)");
+                  } catch (Exception e) {
+                      releaseRec();
+                      if (recUri != null) deleteQuiet(recUri);
+                      recUri = null;
+                      prefs.edit().remove("recPending").apply();
+                      js("window.onRecDone&&onRecDone(false,'','Не удалось начать запись')");
+                  }
+              }
+
+              void releaseRec() {
+                  if (rec != null) { try { rec.release(); } catch (Exception ignored) { } rec = null; }
+                  if (recPfd != null) { try { recPfd.close(); } catch (Exception ignored) { } recPfd = null; }
+                  getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              }
+
+              void finishRec(boolean keep) {
+                  if (rec == null) return;
+                  boolean ok = keep;
+                  try { rec.stop(); } catch (Exception e) { ok = false; }
+                  releaseRec();
+                  Uri u = recUri;
+                  recUri = null;
+                  prefs.edit().remove("recPending").apply();
+                  if (u == null) return;
+                  if (ok) {
+                      try {
+                          ContentValues v = new ContentValues();
+                          v.put(MediaStore.Audio.Media.IS_PENDING, 0);
+                          getContentResolver().update(u, v, null, null);
+                          js("window.onRecDone&&onRecDone(true,'" + ContentUris.parseId(u) + "','')");
+                          return;
+                      } catch (Exception ignored) { }
+                  }
+                  deleteQuiet(u);
+                  js("window.onRecDone&&onRecDone(false,'','" + (keep ? "Запись не сохранилась" : "") + "')");
+              }
+
+              /** App was killed while recording: the unfinished file cannot be played, remove it. */
+              void cleanupPendingRec() {
+                  String p = prefs.getString("recPending", null);
+                  if (p == null) return;
+                  deleteQuiet(Uri.parse(p));
+                  prefs.edit().remove("recPending").apply();
+              }
+
+              /* ---------- playback ---------- */
+              final Runnable tick = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (player == null || playingId == null) return;
+                      try { js("window.onPlayPos&&onPlayPos('" + playingId + "'," + player.getCurrentPosition() + "," + player.getDuration() + ")"); } catch (Exception ignored) { }
+                      ui.postDelayed(this, 300);
+                  }
+              };
+
+              void play(String id) {
+                  stopPlay();
+                  try {
+                      player = new MediaPlayer();
+                      player.setDataSource(this, ContentUris.withAppendedId(AUD, Long.parseLong(id)));
+                      player.setOnCompletionListener(mp -> stopPlay());
+                      player.prepare();
+                      player.start();
+                      playingId = id;
+                      js("window.onPlay&&onPlay('" + id + "',true)");
+                      ui.post(tick);
+                  } catch (Exception e) {
+                      stopPlay();
+                      js("window.toast&&toast('Не удалось воспроизвести')");
+                  }
+              }
+
+              void stopPlay() {
+                  ui.removeCallbacks(tick);
+                  if (player != null) {
+                      try { player.stop(); } catch (Exception ignored) { }
+                      try { player.release(); } catch (Exception ignored) { }
+                      player = null;
+                  }
+                  if (playingId != null) {
+                      String p = playingId;
+                      playingId = null;
+                      js("window.onPlay&&onPlay('" + p + "',false)");
+                  }
+              }
+
+              /* ---------- self-update from GitHub Releases ---------- */
+              String repo() { return getString(R.string.gh_repo).trim(); }
+
+              long myVersion() {
+                  try { return getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
+                  catch (Exception e) { return 0; }
+              }
+
+              static String jsq(String m) {
+                  return m == null ? "" : m.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", " ");
+              }
+
+              static void copy(InputStream in, OutputStream out) throws Exception {
+                  byte[] buf = new byte[65536];
+                  int r;
+                  while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+              }
+
+              static String readAll(InputStream in) throws Exception {
+                  ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                  copy(in, bo);
+                  return bo.toString("UTF-8");
+              }
+
+              void downloadAndInstall(String n) {
+                  PackageInstaller.Session s = null;
+                  try {
+                      String num = n.replaceAll("[^0-9]", "");
+                      URL url = new URL("https://github.com/" + repo() + "/releases/download/build-" + num + "/" + APK);
+                      HttpURLConnection c = (HttpURLConnection) url.openConnection();
+                      c.setInstanceFollowRedirects(true);
+                      c.setConnectTimeout(15000);
+                      c.setReadTimeout(30000);
+                      int code = c.getResponseCode();
+                      if (code != 200) throw new Exception("HTTP " + code);
+                      long total = c.getContentLengthLong();
+                      PackageInstaller pi = getPackageManager().getPackageInstaller();
+                      PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                      params.setAppPackageName(getPackageName());
+                      int sid = pi.createSession(params);
+                      s = pi.openSession(sid);
+                      try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("app.apk", 0, total > 0 ? total : -1)) {
+                          byte[] buf = new byte[65536];
+                          long done = 0;
+                          int r, last = -1;
+                          while ((r = in.read(buf)) > 0) {
+                              out.write(buf, 0, r);
+                              done += r;
+                              if (total > 0) {
+                                  int pct = (int) (done * 100 / total);
+                                  if (pct != last) { last = pct; js("window.onUpdateProgress&&onUpdateProgress(" + pct + ")"); }
+                              }
+                          }
+                          s.fsync(out);
+                      }
+                      Intent i = new Intent(this, MainActivity.class).setAction(ACTION_INSTALL).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                      PendingIntent pend = PendingIntent.getActivity(this, 0, i, flags);
+                      s.commit(pend.getIntentSender());
+                      s.close();
+                      s = null;
+                      js("window.onUpdateProgress&&onUpdateProgress(100)");
+                  } catch (Exception e) {
+                      if (s != null) { try { s.abandon(); } catch (Exception ignored) { } }
+                      js("window.onUpdateFailed&&onUpdateFailed('" + jsq(e.getMessage()) + "')");
+                  }
+              }
+
+              void handleInstallIntent(Intent intent) {
+                  int st = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
+                  if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                      Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                      if (confirm != null) {
+                          try { startActivity(confirm); } catch (Exception e) { js("window.onUpdateFailed&&onUpdateFailed('Не открылся установщик')"); }
+                      }
+                  } else if (st != PackageInstaller.STATUS_SUCCESS) {
+                      js("window.onUpdateFailed&&onUpdateFailed('" + jsq(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)) + "')");
+                  }
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+                  if (req == REQ_MIC) {
+                      String[] pr = pendingRec;
+                      pendingRec = null;
+                      if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED && pr != null) startRec(pr[0], pr[1]);
+                      else js("window.onRecDone&&onRecDone(false,'','Нужно разрешение на микрофон')");
+                  } else {
+                      js("window.loadRecsAgain&&loadRecsAgain()");
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int req, int res, Intent data) {
+                  super.onActivityResult(req, res, data);
+                  if (req == REQ_DELETE) {
+                      boolean ok = res == RESULT_OK;
+                      if (ok && pendingDelete != null) {
+                          try { ok = getContentResolver().delete(pendingDelete, null, null) > 0; } catch (Exception e) { ok = false; }
+                      }
+                      pendingDelete = null;
+                      js("window.onDeleted&&onDeleted(" + ok + ")");
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  web.evaluateJavascript("window.handleBack?handleBack():false", v -> {
+                      if (!"true".equals(v)) finish();
+                  });
+              }
+
+              void js(final String code) {
+                  ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); });
+              }
+
+              void deleteQuiet(Uri u) {
+                  try { getContentResolver().delete(u, null, null); } catch (Exception ignored) { }
+              }
+
+              class Bridge {
+                  @JavascriptInterface
+                  public void ready() {
+                      ui.post(() -> {
+                          pageReady = true;
+                          if (incomingFile != null) js("window.onIncoming&&onIncoming()");
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void sendText(final String app, final String text) {
+                      ui.post(() -> {
+                          Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                          String[] pkgs = "wa".equals(app) ? new String[]{"com.whatsapp", "com.whatsapp.w4b"} : new String[]{"org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram"};
+                          for (String p : pkgs) {
+                              try { i.setPackage(p); startActivity(i); return; } catch (ActivityNotFoundException ignored) { }
+                          }
+                          i.setPackage(null);
+                          try { startActivity(Intent.createChooser(i, "Отправить вопрос")); } catch (Exception e) { js("toast('Нет приложения для отправки')"); }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void copyText(final String text) {
+                      ui.post(() -> {
+                          ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                          if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("question", text));
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void startRec(final String person, final String title) { ui.post(() -> MainActivity.this.startRec(person, title)); }
+
+                  @JavascriptInterface
+                  public void stopRec(final boolean keep) { ui.post(() -> finishRec(keep)); }
+
+                  @JavascriptInterface
+                  public String listRecs(final String person) {
+                      JSONArray arr = new JSONArray();
+                      String[] proj = {
+                          MediaStore.Audio.Media._ID,
+                          MediaStore.Audio.Media.DISPLAY_NAME,
+                          MediaStore.Audio.Media.DATE_ADDED,
+                          MediaStore.Audio.Media.DURATION
+                      };
+                      try (Cursor c = getContentResolver().query(AUD, proj,
+                              MediaStore.Audio.Media.RELATIVE_PATH + "=?", new String[]{ROOT + safe(person) + "/"},
+                              MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
+                          while (c != null && c.moveToNext()) {
+                              JSONObject o = new JSONObject();
+                              o.put("id", String.valueOf(c.getLong(0)));
+                              o.put("name", c.getString(1));
+                              o.put("date", c.getLong(2) * 1000L);
+                              o.put("dur", c.getLong(3));
+                              arr.put(o);
+                          }
+                      } catch (Exception ignored) { }
+                      return arr.toString();
+                  }
+
+                  @JavascriptInterface
+                  public void play(final String id) { ui.post(() -> MainActivity.this.play(id)); }
+
+                  @JavascriptInterface
+                  public void stopPlay() { ui.post(MainActivity.this::stopPlay); }
+
+                  @JavascriptInterface
+                  public void shareRec(final String id) {
+                      ui.post(() -> {
+                          try {
+                              Uri u = ContentUris.withAppendedId(AUD, Long.parseLong(id));
+                              String type = getContentResolver().getType(u);
+                              Intent i = new Intent(Intent.ACTION_SEND);
+                              i.setType(type == null ? "audio/*" : type);
+                              i.putExtra(Intent.EXTRA_STREAM, u);
+                              i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                              startActivity(Intent.createChooser(i, "Поделиться записью"));
+                          } catch (Exception e) { js("toast('Не удалось поделиться')"); }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void deleteRec(final String id) {
+                      ui.post(() -> {
+                          stopPlay();
+                          Uri u = ContentUris.withAppendedId(AUD, Long.parseLong(id));
+                          try {
+                              int n = getContentResolver().delete(u, null, null);
+                              js("window.onDeleted&&onDeleted(" + (n > 0) + ")");
+                          } catch (SecurityException e) {
+                              try {
+                                  IntentSender is;
+                                  if (Build.VERSION.SDK_INT >= 30) {
+                                      is = MediaStore.createDeleteRequest(getContentResolver(), Collections.singletonList(u)).getIntentSender();
+                                  } else if (e instanceof RecoverableSecurityException) {
+                                      is = ((RecoverableSecurityException) e).getUserAction().getActionIntent().getIntentSender();
+                                      pendingDelete = u;
+                                  } else {
+                                      throw e;
+                                  }
+                                  startIntentSenderForResult(is, REQ_DELETE, null, 0, 0, 0);
+                              } catch (Exception x) {
+                                  js("window.onDeleted&&onDeleted(false)");
+                              }
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void importIncoming(final String person, final String title) { pool.execute(() -> MainActivity.this.importIncoming(person, title)); }
+
+                  @JavascriptInterface
+                  public void cancelIncoming() {
+                      File f = incomingFile;
+                      incomingFile = null;
+                      if (f != null) f.delete();
+                  }
+
+                  @JavascriptInterface
+                  public String appVersion() { return String.valueOf(myVersion()); }
+
+                  @JavascriptInterface
+                  public void checkUpdate(final boolean manual) {
+                      pool.execute(() -> {
+                          long latest = 0;
+                          try {
+                              if (repo().isEmpty()) throw new Exception("no repo");
+                              HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/" + repo() + "/releases/latest").openConnection();
+                              c.setConnectTimeout(8000);
+                              c.setReadTimeout(8000);
+                              c.setRequestProperty("Accept", "application/vnd.github+json");
+                              if (c.getResponseCode() == 200) {
+                                  String tag = new JSONObject(readAll(c.getInputStream())).getString("tag_name");
+                                  String digits = tag.replaceAll("[^0-9]", "");
+                                  if (!digits.isEmpty()) latest = Long.parseLong(digits);
+                              }
+                          } catch (Exception ignored) { }
+                          js("window.onUpdateInfo&&onUpdateInfo(" + latest + "," + myVersion() + "," + manual + ")");
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void installUpdate(final String n) {
+                      ui.post(() -> {
+                          if (!getPackageManager().canRequestPackageInstalls()) {
+                              pendingInstall = n;
+                              js("toast('Разреши «Установку неизвестных приложений» для Голоса Родителей и нажми «Назад»')");
+                              try {
+                                  startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                              } catch (Exception e) {
+                                  pendingInstall = null;
+                                  js("window.onUpdateFailed&&onUpdateFailed('Не открылись настройки')");
+                              }
+                              return;
+                          }
+                          pool.execute(() -> downloadAndInstall(n));
+                      });
+                  }
+              }
+          }
+          EOF_APP_SRC_MAIN_JAVA_COM_GOLOS_RODITELEY_MAINACTIVITY_JAVA
+          cat > app/src/main/assets/index.html <<'EOF_APP_SRC_MAIN_ASSETS_INDEX_HTML'
+          <!DOCTYPE html>
+          <html lang="ru">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+          <title>Голос Родителей</title>
+          <style>
+          :root{--bg:#ffffff;--ink:#2a1a1f;--wine:#5b1e2d;--rose:#f8e7ea;--line:#ecd6db;--soft:#7a5c63;--acc:#e8735a;--card:#fff8f6}
+          @media(prefers-color-scheme:dark){:root{--bg:#1d1216;--ink:#f6e9ec;--wine:#3a1520;--rose:#2b1a1f;--line:#43282f;--soft:#c8aab1;--card:#fff8f6}}
+          *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+          body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:hidden}
+          .band{padding:18px 16px}
+          h1,h2,.q{font-family:"Noto Serif",Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+          h1{font-size:28px}h2{font-size:21px;margin:0 0 10px}
+          .hero{background:var(--wine);color:#fbeff1;padding-top:14px}
+          .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+          .help{width:40px;height:40px;border-radius:50%;border:2px solid #ffffff55;background:none;color:#fff;font:700 18px Roboto,sans-serif}
+          .hero p{margin:6px 0 12px;color:#e9c9cf}
+          .seg{display:flex;flex-wrap:wrap;background:#ffffff22;border-radius:12px;padding:3px;margin:8px 0 0;gap:2px}
+          .seg button{flex:1 1 auto;border:0;background:none;color:#f3d9de;font:700 15px Roboto,sans-serif;padding:8px 10px;border-radius:9px;min-height:40px}
+          .seg button[aria-pressed=true]{background:#fff;color:#5b1e2d}
+          .card{background:var(--card);color:#2a1a1f;border-radius:18px;padding:18px;box-shadow:0 12px 28px -14px #000a;margin-top:14px}
+          .card .tag{font-size:13px;color:#8a5a64;font-weight:700}
+          .card .q{font-size:24px;margin:8px 0 16px}
+          .row{display:flex;flex-wrap:wrap;gap:8px}
+          .btn{appearance:none;border:0;border-radius:12px;min-height:46px;padding:10px 16px;font:700 16px Roboto,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+          .rec{background:#c73b2b;color:#fff}.send{background:#2a9fd6;color:#fff}.wa .send{background:#1fa855}
+          .alt{background:#f2d6db;color:#5b1e2d}.ghost{background:transparent;color:inherit;border:2px solid var(--line)}
+          .prog{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:15px}
+          .bar{flex:1;height:10px;border-radius:9px;background:#ffffff30;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+          .tabs{display:flex;border-bottom:2px solid var(--line);margin-bottom:14px}
+          .tabs button{flex:1;border:0;background:none;color:var(--soft);font:700 15px Roboto,sans-serif;padding:12px 4px;min-height:46px;border-bottom:3px solid transparent;margin-bottom:-2px}
+          .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+          .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+          .chip{border:2px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px;font:600 14px Roboto,sans-serif}
+          .chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+          .list{list-style:none;margin:0;padding:0}
+          .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+          .it .t{font-size:17px}.it .m{font-size:13px;color:var(--soft);margin-top:2px}
+          .acts{display:flex;gap:6px}
+          .ico{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;padding:0}
+          .ico.r{color:#c73b2b}.ico.on{background:var(--acc);border-color:var(--acc);color:#fff}
+          .st{border:0;border-radius:99px;padding:4px 10px;font:700 13px Roboto,sans-serif;min-height:28px}
+          .s0{background:var(--rose);color:var(--soft)}.s1{background:#fde6c9;color:#8a4b00}.s2{background:#d6f2e3;color:#1f6643}
+          .add{display:flex;gap:8px;margin-top:14px}
+          .add input{flex:1;font:16px Roboto,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+          .empty{color:var(--soft);padding:24px 0;text-align:center}
+          .pbar{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc);width:0}
+          .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+          .steps li{counter-increment:s;padding:10px 0 10px 44px;position:relative;border-bottom:1px solid var(--line)}
+          .steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-weight:700}
+          code{background:var(--rose);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+          #upd{display:none;background:#ffd84d;color:#3a2a00;padding:10px 16px;font-weight:700;align-items:center;gap:10px}
+          #upd.on{display:flex}#upd span{flex:1}
+          .ov{position:fixed;inset:0;background:#000a;display:none;z-index:20;align-items:flex-end}
+          .ov.on{display:flex}
+          .sheet{background:var(--bg);color:var(--ink);width:100%;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px 26px}
+          .recbox{background:var(--wine);color:#fff;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:18px}
+          .recbox .q{font-size:24px;max-width:520px}
+          .time{font:700 44px Roboto,sans-serif;letter-spacing:1px}
+          .dot{width:14px;height:14px;border-radius:50%;background:#ff5a47;display:inline-block;margin-right:8px;animation:bl 1s infinite}
+          @keyframes bl{50%{opacity:.25}}
+          .stop{width:96px;height:96px;border-radius:50%;border:6px solid #fff;background:#ff5a47;display:grid;place-items:center}
+          .stop i{width:30px;height:30px;border-radius:6px;background:#fff;display:block}
+          .qpick{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+          .qpick button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:16px Roboto,sans-serif;padding:12px}
+          .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;transition:transform .3s;z-index:30;max-width:90vw;text-align:center}
+          .toast.on{transform:translateX(-50%)}
+          .note{font-size:13px;color:var(--soft);margin-top:12px}
+          </style>
+          </head>
+          <body>
+          <div id="upd"><span id="updT">Доступна новая версия</span><button class="btn alt" id="updB" style="min-height:38px">Установить</button></div>
+
+          <section class="band hero">
+            <div class="top"><h1>Голос Родителей</h1><button class="help" id="helpB" aria-label="Справка">?</button></div>
+            <div class="seg" role="group" aria-label="Кому" id="who"></div>
+            <p>Задай <span id="whoD">папе</span> вопрос и запиши ответ — здесь или голосовым в мессенджере.</p>
+            <div class="seg" role="group" aria-label="Мессенджер" id="msgr" style="margin:0 0 4px"><button data-m="tg">Telegram</button><button data-m="wa">WhatsApp</button></div>
+            <div class="card">
+              <div class="tag" id="dTag">Вопрос дня</div>
+              <div class="q" id="dQ">…</div>
+              <div class="row">
+                <button class="btn rec" id="dRec">● Записать</button>
+                <button class="btn send" id="dSend">Отправить в <span class="mn">Telegram</span></button>
+                <button class="btn ghost" id="dNext" style="color:#5b1e2d">Другой</button>
+              </div>
+            </div>
+            <div class="prog"><span id="pTxt">0 из 0 записано</span><div class="bar"><i id="pBar" style="width:0"></i></div></div>
+          </section>
+
+          <section class="band">
+            <div class="tabs" role="tablist">
+              <button role="tab" data-v="q" aria-selected="true">Вопросы</button>
+              <button role="tab" data-v="p" aria-selected="false">Фразы</button>
+              <button role="tab" data-v="r" aria-selected="false">Записи</button>
+            </div>
+            <div id="vq">
+              <div class="chips" id="chips"></div>
+              <ul class="list" id="qList"></ul>
+              <form class="add" id="addF"><input id="addI" placeholder="Свой вопрос…" maxlength="300" aria-label="Свой вопрос"><button class="btn alt">Добавить</button></form>
+            </div>
+            <div id="vp" hidden>
+              <p style="margin-top:0">Короткие фразы на 5–30 секунд — их потом хочется слушать чаще всего.</p>
+              <ul class="list" id="pList"></ul>
+            </div>
+            <div id="vr" hidden>
+              <ul class="list" id="rList"></ul>
+              <p class="note">Файлы лежат в памяти телефона: <code>Music/Голос Родителей/<span id="fold">Папа</span></code>. Они останутся, даже если удалить приложение. Раз в месяц копируй папку на компьютер или в облако.</p>
+            </div>
+          </section>
+
+          <div class="ov" id="recOv"><div class="recbox">
+            <div><span class="dot"></span>Идёт запись</div>
+            <div class="q" id="recQ"></div>
+            <div class="time" id="recT">0:00</div>
+            <button class="stop" id="recStop" aria-label="Остановить и сохранить"><i></i></button>
+            <button class="btn ghost" id="recCancel" style="color:#fff;border-color:#ffffff66">Отменить</button>
+            <div style="font-size:14px;color:#e9c9cf">Не выключай экран и не сворачивай приложение во время записи.</div>
+          </div></div>
+
+          <div class="ov" id="shOv"><div class="sheet" id="sheet"></div></div>
+          <div class="toast" id="toast" role="status"></div>
+
+          <script>
+          {
+          const TH={d:["Детство","#детство"],y:["Юность","#юность"],f:["Семья","#семья"],w:["Работа","#работа"],h:["Время","#время"],c:["Характер","#характер"],m:["Советы","#советы"],l:["Близким","#близким"],u:["Свои","#свои"]};
+          const OV={"14": {"si": null, "gr": "Как ты познакомился с бабушкой?"}, "15": {"si": null, "gr": "Что тебе в ней понравилось сразу?"}, "16": {"si": null}, "17": {"si": null, "gr": "Что ты почувствовал, когда родился твой первый ребёнок?"}, "18": {"si": "Каким я был в детстве? Что тебя во мне смешило, а что бесило?", "gr": "Каким ребёнком был мой папа или моя мама?"}, "27": {"gr": "Как жили в 50-е, 60-е, 70-е? Что было труднее всего?"}, "39": {"si": "Какой совет дашь мне насчёт детей и семьи?", "gr": "Какой совет дашь внукам насчёт семьи и детей?"}, "46": {"si": "Чего ты желаешь мне? Родителям? Своим детям?", "gr": "Чего ты желаешь мне? Своим детям? Правнукам?"}, "47": {"si": "Что бы ты хотела передать нашим детям?", "gr": "Что бы ты хотел передать правнукам?"}};
+          const EX={
+          si:[["d","Какое твоё самое любимое воспоминание о нас в детстве?"],["d","Как мы ссорились и как мирились?"],["d","Что ты помнишь о маме и папе, чего, может, не помню я?"],["d","Во что мы любили играть вместе?"],["f","Каково было расти вместе со мной?"],["f","Какая семейная традиция тебе дороже всего?"],["f","Расскажи, как ты встретила свою любовь."],["l","Что ты хочешь, чтобы я всегда о тебе помнил?"]],
+          gr:[["d","Где ты рос? Каким было твоё детство в деревне или городе?"],["h","Что рассказывали твои родители о войне?"],["h","Как жили сразу после войны?"],["f","Как звали твоих родителей, бабушек и дедушек? Откуда наш род?"],["f","Какие семейные истории передаются у нас из поколения в поколение?"],["l","Что ты хочешь, чтобы правнуки знали о нашей семье?"]]
+          };
+          const Q=[
+          ["d","Где ты родился и каким был дом твоего детства?","Где ты родилась и каким был дом твоего детства?"],
+          ["d","Какой была улица и двор, когда тебе было лет десять?",""],
+          ["d","Какими были твои родители? Что ты от них взял?","Какими были твои родители? Что ты от них взяла?"],
+          ["d","Какими были бабушка и дедушка?",""],
+          ["d","Во что вы играли? Кто был лучшим другом?","Во что вы играли? Кто была лучшей подругой?"],
+          ["d","Самое яркое воспоминание из детства?",""],
+          ["d","За что тебя ругали, а за что хвалили?",""],
+          ["d","Что готовили дома по праздникам?",""],
+          ["y","Кем ты мечтал стать?","Кем ты мечтала стать?"],
+          ["y","Какой была школа? Любимый и нелюбимый учитель?",""],
+          ["y","Как ты проводил лето?","Как ты проводила лето?"],
+          ["y","Какую музыку слушал, что было модно?","Какую музыку слушала, что было модно?"],
+          ["y","Армия или учёба после школы — как это было?","Учёба после школы — как это было?"],
+          ["y","Самая большая глупость молодости, которую вспоминаешь с улыбкой?",""],
+          ["f","Как ты познакомился с мамой?","Как ты познакомилась с папой?"],
+          ["f","Что тебе в ней понравилось сразу?","Что тебе в нём понравилось сразу?"],
+          ["f","Как ты сделал предложение? Какая была свадьба?","Как он сделал предложение? Какая была свадьба?"],
+          ["f","Что ты почувствовал, когда впервые взял меня на руки?","Что ты почувствовала, когда впервые взяла меня на руки?"],
+          ["f","Каким я был в детстве? Какие мои выходки помнишь?",""],
+          ["f","Самый трудный период в семье — как вы его прошли?",""],
+          ["f","Что, по-твоему, держит семью вместе?",""],
+          ["w","Какая была первая работа и первая зарплата?",""],
+          ["w","Чем ты гордишься в работе?",""],
+          ["w","Был ли человек, который сильно на тебя повлиял?",""],
+          ["w","Самая трудная ситуация на работе — как ты из неё вышел?","Самая трудная ситуация на работе — как ты из неё вышла?"],
+          ["w","Если бы начал заново — выбрал бы ту же профессию?","Если бы начала заново — выбрала бы ту же профессию?"],
+          ["h","Какие события в стране ты помнишь сильнее всего?",""],
+          ["h","Как жили в 80-е и 90-е? Что было труднее всего?",""],
+          ["h","Что изменилось в мире к лучшему, а что к худшему?",""],
+          ["c","Любимая песня, фильм или книга? Почему?",""],
+          ["c","Твоё любимое место на земле?",""],
+          ["c","Что тебя всегда смешит?",""],
+          ["c","Любимое блюдо? Расскажи рецепт.","Твоё фирменное блюдо? Расскажи рецепт по шагам."],
+          ["c","Твоё любимое выражение или поговорка?",""],
+          ["m","Самый важный урок, который дала тебе жизнь?",""],
+          ["m","Что бы ты сказал себе двадцатилетнему?","Что бы ты сказала себе двадцатилетней?"],
+          ["m","Как понять, что человек хороший?",""],
+          ["m","Как пережить тяжёлое время?",""],
+          ["m","Что важнее всего в деньгах и в работе?",""],
+          ["m","Какой совет дашь мне насчёт моих детей?",""],
+          ["m","О чём жалеешь? Что сделал бы иначе?","О чём жалеешь? Что сделала бы иначе?"],
+          ["l","Какие моменты жизни для тебя самые важные?",""],
+          ["l","Что ты хочешь, чтобы семья знала о тебе и помнила?",""],
+          ["l","Какие роли в жизни были для тебя главными?",""],
+          ["l","Чем ты больше всего гордишься?",""],
+          ["l","Есть ли что-то, что ты хотел сказать близким, но не успел?","Есть ли что-то, что ты хотела сказать близким, но не успела?"],
+          ["l","Чего ты желаешь мне? Маме? Внукам?","Чего ты желаешь мне? Папе? Внукам?"],
+          ["l","Что бы ты хотел передать внукам?","Что бы ты хотела передать внукам?"]
+          ].map((x,i)=>({id:"q"+i,t:x[0],a:x[1],b:x[2]||x[1],o:OV[i]||{}}));
+          const P0=["Поздоровайся со мной, как обычно","Скажи «Я тобой горжусь»","Поздравь меня с днём рождения","Поздравь внуков с днём рождения — каждого по имени","Пожелай удачи перед важным делом","Скажи «Всё будет хорошо»","Поздравь с Новым годом","Поздравь со свадьбой — на будущее","Пожелай спокойной ночи","Расскажи любимый анекдот","Спой куплет любимой песни","Просто посмейся или скажи что-нибудь своё"].map((x,i)=>({id:"p"+i,t:"p",a:x,b:x,o:i===3?{si:"Поздравь племянников с днём рождения — каждого по имени",gr:"Поздравь правнуков с днём рождения — каждого по имени"}:{}}));
+          const P=P0;
+          const PE={pa:{n:"Папа",d:"папе",v:"Пап",g:"m",k:""},ma:{n:"Мама",d:"маме",v:"Мам",g:"f",k:"m_"},si:{n:"Сестра",d:"сестре",v:"Сестрёнка",g:"f",k:"s_"},gr:{n:"Дедушка",d:"дедушке",v:"Дедуль",g:"m",k:"g_"}};
+          const A=window.Android||null;
+          const ST=["не задан","отправлен","ответил"];
+          let S={st:{},own:[],m:"tg",w:"pa",link:{}};
+          let filt="all",dayIdx=0,tab="q",recQ=null,recTimer=null,recStart=0,playing=null,recs=[],lastCheck=0,incoming=false;
+          const $=id=>document.getElementById(id);
+          const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+          const pe=()=>PE[S.w]||PE.pa;
+          const X=q=>q.o&&q.o[S.w]!==undefined?q.o[S.w]:(pe().g==="f"?q.b:q.a);
+          const K=id=>pe().k+id;
+          const exQ=()=>(EX[S.w]||[]).map((x,i)=>({id:S.w+"x"+i,t:x[0],a:x[1],b:x[1],o:{}}));
+          const allQ=()=>Q.filter(q=>X(q)!==null).concat(exQ(),S.own.map((x,i)=>({id:"u"+i,t:"u",a:x,b:x,o:{}})));
+          const tagOf=q=>q.t==="p"?"#фразы":TH[q.t][1];
+          const msg=q=>{const n=pe().v;return q.t==="p"?n+", запиши мне, пожалуйста, голосовое: "+X(q).toLowerCase()+" 🙂":n+", расскажи голосовым: "+X(q)};
+          const find=id=>allQ().concat(P).find(q=>q.id===id);
+          const findK=k=>{const p=pe().k;if(p&&k.indexOf(p)!==0)return null;return find(p?k.slice(p.length):k)};
+          const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+          const ICON={mic:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg>',
+          send:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>',
+          play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+          stop:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+          share:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+          del:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
+
+          function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2200)}
+          function save(){try{localStorage.setItem("golos",JSON.stringify(S))}catch(e){}}
+          function stBtn(q){const s=S.st[K(q.id)]||0;return `<button class="st s${s}" data-st="${q.id}">${ST[s]}</button>`}
+          function item(q){return `<li class="it"><div><div class="t">${esc(X(q))}</div><div class="m">${esc(tagOf(q))} · ${stBtn(q)}</div></div>
+          <div class="acts"><button class="ico r" data-rec="${q.id}" aria-label="Записать">${ICON.mic}</button><button class="ico" data-send="${q.id}" aria-label="Отправить">${ICON.send}</button></div></li>`}
+
+          function render(){
+            const wa=S.m==="wa";document.body.classList.toggle("wa",wa);
+            $("who").innerHTML=Object.keys(PE).map(k=>`<button data-w="${k}" aria-pressed="${k===S.w}">${PE[k].n}</button>`).join("");
+            document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.m));
+            document.querySelectorAll(".mn").forEach(e=>e.textContent=wa?"WhatsApp":"Telegram");
+            $("whoD").textContent=pe().d;$("fold").textContent=pe().n;
+            const qs=allQ();
+            $("chips").innerHTML=[["all","Все"]].concat(Object.keys(TH).filter(k=>k!=="u"||S.own.length).map(k=>[k,TH[k][0]])).map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join("");
+            $("qList").innerHTML=qs.filter(q=>filt==="all"||q.t===filt).map(item).join("");
+            $("pList").innerHTML=P.map(item).join("");
+            const all=qs.concat(P),done=all.filter(q=>S.st[K(q.id)]===2).length;
+            $("pTxt").textContent=done+" из "+all.length+" записано";$("pBar").style.width=(all.length?done/all.length*100:0)+"%";
+            renderDay();renderRecs();
+          }
+          function renderDay(){
+            const pool=allQ().concat(P).filter(q=>!S.st[K(q.id)]);const list=pool.length?pool:allQ();
+            const q=list[dayIdx%list.length];$("dQ").dataset.id=q.id;
+            $("dTag").textContent=(q.t==="p"?"Фраза":"Вопрос дня")+" · "+tagOf(q);$("dQ").textContent=X(q);
+          }
+          function recTitle(r){const k=S.link[r.id];const q=k&&findK(k);return q?X(q):r.name.replace(/\.[a-z0-9]+$/i,"")}
+          function renderRecs(){
+            if(!A){$("rList").innerHTML='<li class="empty">Записи доступны в приложении на телефоне.</li>';return}
+            if(!recs.length){$("rList").innerHTML='<li class="empty">Пока нет записей. Нажми ● у любого вопроса или перешли сюда голосовое из мессенджера («Поделиться» → «Голос Родителей»).</li>';return}
+            $("rList").innerHTML=recs.map(r=>{const on=playing===r.id;const d=new Date(r.date);
+              return `<li class="it"><div><div class="t">${esc(recTitle(r))}</div><div class="m">${d.toLocaleDateString("ru-RU")} ${d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}${r.dur?" · "+fmt(r.dur):""}</div>${on?'<div class="pbar"><i id="pb"></i></div>':""}</div>
+              <div class="acts"><button class="ico${on?" on":""}" data-play="${esc(r.id)}" aria-label="${on?"Стоп":"Слушать"}">${on?ICON.stop:ICON.play}</button><button class="ico" data-share="${esc(r.id)}" aria-label="Поделиться">${ICON.share}</button><button class="ico" data-del="${esc(r.id)}" aria-label="Удалить">${ICON.del}</button></div></li>`}).join("");
+          }
+          function loadRecs(){if(!A)return;try{recs=JSON.parse(A.listRecs(pe().n)||"[]")}catch(e){recs=[]}renderRecs()}
+          window.toast=toast;window.loadRecsAgain=()=>loadRecs();
+
+          function send(q){
+            const t=msg(q);
+            if(A){A.sendText(S.m,t)}
+            else{location.href=S.m==="wa"?"https://wa.me/?text="+encodeURIComponent(t):"https://t.me/share/url?url=%20&text="+encodeURIComponent(t)}
+            markSent(q.id);
+          }
+          function markSent(id){const k=K(id);if(!S.st[k]){S.st[k]=1;save();setTimeout(render,400)}}
+
+          /* recording */
+          function startRec(q){
+            if(!A){toast("Запись работает в приложении на телефоне");return}
+            recQ=q;$("recQ").textContent=q?X(q):"Свободная запись";
+            A.startRec(pe().n,q?X(q):"Запись");
+          }
+          window.onRecState=function(on){
+            if(on){recStart=Date.now();$("recT").textContent="0:00";$("recOv").classList.add("on");
+              clearInterval(recTimer);recTimer=setInterval(()=>{$("recT").textContent=fmt(Date.now()-recStart)},500)}
+            else{clearInterval(recTimer);$("recOv").classList.remove("on")}
+          };
+          window.onRecDone=function(ok,id,info){
+            onRecState(false);closeSheet();
+            if(ok){if(recQ){S.link[id]=K(recQ.id);S.st[K(recQ.id)]=2}save();toast("Сохранено ✓");loadRecs();render()}
+            else if(info){toast(info)}
+            recQ=null;
+          };
+          $("recStop").addEventListener("click",()=>{if(Date.now()-recStart<1500){toast("Слишком коротко");return}A.stopRec(true)});
+          $("recCancel").addEventListener("click",()=>A.stopRec(false));
+
+          /* playback */
+          window.onPlay=function(id,on){playing=on?String(id):null;renderRecs()};
+          window.onPlayPos=function(id,pos,dur){const b=$("pb");if(b&&dur>0)b.style.width=Math.min(100,pos/dur*100)+"%"};
+
+          /* sheets */
+          function openSheet(html){$("sheet").innerHTML=html;$("shOv").classList.add("on")}
+          function closeSheet(){$("shOv").classList.remove("on");if(incoming&&A){A.cancelIncoming();incoming=false}}
+          $("shOv").addEventListener("click",e=>{if(e.target===$("shOv"))closeSheet()});
+          function pickList(){
+            const qs=allQ().concat(P);const open=qs.filter(q=>S.st[K(q.id)]!==2);
+            return `<div class="qpick">${open.map(q=>`<button data-imp="${q.id}">${esc(X(q))}</button>`).join("")}</div>`;
+          }
+          function incomingSheet(){
+            openSheet(`<h2>Новое голосовое</h2><p style="margin:0 0 8px">От кого и на какой вопрос?</p>
+            <div class="chips">${Object.keys(PE).map(k=>`<button class="chip" data-iw="${k}" aria-pressed="${k===S.w}">${PE[k].n}</button>`).join("")}</div>
+            ${pickList()}<div class="row"><button class="btn alt" data-imp="">Без вопроса</button><button class="btn ghost" data-close="1">Отмена</button></div>`);
+          }
+          window.onIncoming=function(){incoming=true;incomingSheet()};
+          function confirmDel(id){
+            const r=recs.find(x=>x.id===id);
+            openSheet(`<h2>Удалить запись?</h2><p>«${esc(r?recTitle(r):"")}» будет удалена из телефона навсегда.</p>
+            <div class="row"><button class="btn rec" data-delok="${esc(id)}">Удалить</button><button class="btn ghost" data-close="1">Оставить</button></div>`);
+          }
+          window.onDeleted=function(ok){toast(ok?"Удалено":"Не удалось удалить");loadRecs()};
+
+          /* help + updates */
+          function helpSheet(){
+            const v=A&&A.appVersion?A.appVersion():"—";
+            openSheet(`<h2>Как пользоваться</h2><ol class="steps">
+            <li><b>Рядом с человеком:</b> нажми ● у вопроса, положи телефон поближе и слушай. Квадрат — сохранить.</li>
+            <li><b>На расстоянии:</b> «Отправить» — вопрос уйдёт в ${S.m==="wa"?"WhatsApp":"Telegram"}. Пришёл ответ голосовым — зажми его → «Поделиться» → <b>Голос Родителей</b> и выбери вопрос.</li>
+            <li>Статус вопроса меняется нажатием: не задан → отправлен → ответил.</li>
+            <li>Все записи — в папке <code>Music/Голос Родителей</code>. Раз в месяц копируй её на компьютер или в облако (Google Диск, Яндекс Диск).</li></ol>
+            <h2 style="margin-top:20px">Как просить</h2><ul><li>Проси истории и советы, а не «голос на память».</li><li>Один вопрос в день, без давления.</li><li>Скажи, что это для внуков или для истории семьи.</li></ul>
+            <p class="note">Версия: build ${esc(v)}</p>
+            <div class="row"><button class="btn alt" data-chk="1">Проверить обновления</button><button class="btn ghost" data-close="1">Закрыть</button></div>`);
+          }
+          let updN=0;
+          window.onUpdateInfo=function(latest,mine,manual){
+            if(latest>mine){updN=latest;$("updT").textContent="Доступна новая версия (build "+latest+")";$("upd").classList.add("on")}
+            else if(manual){toast(latest?"Установлена последняя версия":"Нет интернета — проверить нельзя")}
+          };
+          window.onUpdateProgress=function(p){$("updT").textContent="Скачивание… "+p+"%"};
+          window.onUpdateFailed=function(m){$("updT").textContent="Обновление не удалось: "+(m||"")};
+          $("updB").addEventListener("click",()=>{if(A&&updN)A.installUpdate(String(updN))});
+          window.onResumeApp=function(){if(A&&Date.now()-lastCheck>3600000){lastCheck=Date.now();A.checkUpdate(false)}};
+          window.handleBack=function(){
+            if($("recOv").classList.contains("on"))return true;
+            if($("shOv").classList.contains("on")){closeSheet();return true}
+            return false;
+          };
+
+          /* events */
+          document.addEventListener("click",e=>{
+            const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+            if(d.st){const k=K(d.st);S.st[k]=((S.st[k]||0)+1)%3;save();render();if(S.st[k]===2)toast("Записано ✓")}
+            else if(d.rec){startRec(find(d.rec))}
+            else if(d.send){send(find(d.send))}
+            else if(d.f){filt=d.f;render()}
+            else if(d.w){S.w=d.w;save();render();loadRecs()}
+            else if(d.m){S.m=d.m;save();render()}
+            else if(d.v){tab=d.v;document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected",b===t));["q","p","r"].forEach(v=>$("v"+v).hidden=v!==tab);if(tab==="r")loadRecs()}
+            else if(d.play){if(playing===d.play)A.stopPlay();else A.play(d.play)}
+            else if(d.share){A.shareRec(d.share)}
+            else if(d.del){confirmDel(d.del)}
+            else if(d.delok){$("shOv").classList.remove("on");A.deleteRec(d.delok)}
+            else if(d.iw){S.w=d.iw;save();render();incomingSheet()}
+            else if(d.imp!==undefined){const q=d.imp?find(d.imp):null;recQ=q;incoming=false;$("shOv").classList.remove("on");A.importIncoming(pe().n,q?X(q):"Голосовое")}
+            else if(d.chk){A&&A.checkUpdate(true)}
+            else if(d.close){closeSheet()}
+          });
+          $("dRec").addEventListener("click",()=>startRec(find($("dQ").dataset.id)));
+          $("dSend").addEventListener("click",()=>send(find($("dQ").dataset.id)));
+          $("dNext").addEventListener("click",()=>{dayIdx++;renderDay()});
+          $("helpB").addEventListener("click",helpSheet);
+          $("addF").addEventListener("submit",e=>{e.preventDefault();const v=$("addI").value.trim();if(!v)return;S.own.push(v);$("addI").value="";filt="u";save();render();toast("Вопрос добавлен")});
+
+          try{const l=JSON.parse(localStorage.getItem("golos")||"null");if(l&&l.st)S={st:l.st,own:l.own||[],m:l.m||"tg",w:PE[l.w]?l.w:"pa",link:l.link||{}}}catch(e){}
+          const n=new Date();dayIdx=n.getFullYear()*400+n.getMonth()*31+n.getDate();
+          render();
+          if(A){
+            loadRecs();
+            try{const v=A.appVersion(),pv=localStorage.getItem("ver");if(pv&&pv!==v)toast("Обновлено до build "+v+" ✓");localStorage.setItem("ver",v)}catch(e){}
+            A.ready();
+            setTimeout(()=>{lastCheck=Date.now();A.checkUpdate(false)},1500);
+          }
+          }
+          </script>
+          </body>
+          </html>
+          EOF_APP_SRC_MAIN_ASSETS_INDEX_HTML
+
+      - name: Build APK
+        run: |
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk GolosRoditeley.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GolosRoditeley
+          path: GolosRoditeley.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Голос Родителей build ${{ github.run_number }}
+          files: GolosRoditeley.apk
+          make_latest: true
