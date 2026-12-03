@@ -927,6 +927,12 @@ jobs:
                   return m == null ? "" : m.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", " ");
               }
 
+              static void copy(InputStream in, OutputStream out) throws Exception {
+                  byte[] buf = new byte[65536];
+                  int r;
+                  while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+              }
+
               static String readAll(InputStream in) throws Exception {
                   ByteArrayOutputStream bo = new ByteArrayOutputStream();
                   copy(in, bo);
